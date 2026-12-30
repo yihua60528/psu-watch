@@ -55330,6 +55330,8 @@
  ],
  "updated": "2026-12-30",
  "errors": [
-  "https://www.mornsun.cn/html/products/2886/display-power-supply.html: 沒有型號表"
+  "金昇陽: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+  "金昇陽: 找不到系列連結",
+  "台達: 找不到系列連結"
  ]
 }
