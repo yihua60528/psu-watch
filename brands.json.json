@@ -1,0 +1,42 @@
+[
+  {
+    "name": "金昇陽",
+    "list_url": "https://www.mornsun.cn/html/products.html",
+    "skip": [
+      "隔离接口",
+      "隔离变送器",
+      "LED/IGBT驱动器(SiC/GaN)",
+      "LED/IGBT驱动器",
+      "辅助模块",
+      "电流检测&磁电控制",
+      "感性器件"
+    ],
+    "series_category": {
+      "开板电源": "开板电源",
+      "可配置电源": "可配置电源"
+    }
+  },
+  {
+    "name": "台達",
+    "list_url": "https://psu.deltaww.com/tw/product/all-product-categories",
+    "skip": [],
+    "series_category": {
+      "工業電源": "工業電源",
+      "導軌型電源": "導軌型電源",
+      "平板型電源": "平板型電源",
+      "基板型電源": "基板型電源",
+      "適配器": "適配器",
+      "模塊": "模塊",
+      "醫療電源": "醫療電源",
+      "封閉式電源": "封閉式電源",
+      "可配置電源": "可配置電源",
+      "工業電池充電器": "工業電池充電器",
+      "無線充電系統": "無線充電系統",
+      "Conductive Charging System": "Conductive Charging System",
+      "LED電源": "LED電源",
+      "定電流+定電壓模式": "定電流+定電壓模式",
+      "定電流模式": "定電流模式",
+      "定電壓模式": "定電壓模式"
+    }
+  }
+]
