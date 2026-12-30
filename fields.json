@@ -1,0 +1,9 @@
+[{"key":"brand","label":"品牌"},{"key":"model","label":"型號"},
+{"key":"watt","label":"瓦數 (W)","aliases":["output power","rated power","wattage"]},
+{"key":"input","label":"輸入電壓","aliases":["input voltage range","input voltage","voltage range"]},
+{"key":"output","label":"輸出電壓","aliases":["output voltage","dc voltage"]},
+{"key":"iout","label":"輸出電流"},
+{"key":"iso","label":"隔離電壓","aliases":["隔离电压"]},
+{"key":"eff","label":"效率","aliases":["efficiency","效率"]},
+{"key":"size","label":"尺寸","aliases":["dimensions","dimension","封装尺寸","外形尺寸"]},
+{"key":"date","label":"上市日期"},{"key":"pdf","label":"PDF 連結"}]
