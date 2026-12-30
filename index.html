@@ -1,0 +1,57 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>電源供應器競品情報</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f7f8;--fg:#172329;--card:#fff;--line:#cbd5d9;--accent:#006d77;--hi:#ffe59a}
+@media(prefers-color-scheme:dark){:root{--bg:#10191d;--fg:#e4ecee;--card:#18252b;--line:#35474f;--accent:#5fd0d6;--hi:#665200}}
+body{font:15px/1.6 system-ui,"Noto Sans TC",sans-serif;background:var(--bg);color:var(--fg);margin:auto;max-width:1200px;padding:16px}
+section{background:var(--card);border-top:3px solid var(--accent);padding:12px;margin:16px 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;font-variant-numeric:tabular-nums}
+a{color:var(--accent)}input,select,button,textarea{font:inherit;padding:5px;margin:3px}textarea{width:100%;height:180px;box-sizing:border-box}
+.diff{background:var(--hi)}[hidden]{display:none}
+</style>
+<h1>電源供應器競品情報</h1><p id="status">載入中</p>
+<section><h2>🆕 新品上市通知</h2><div id="news"></div></section>
+<nav><button data-tab="t1">規格比較</button><button data-tab="t2">分類提問</button><button data-tab="t3">新增競品</button></nav>
+<section id="t1" class="tab">
+<select id="cat"></select><input id="q" placeholder="關鍵字"><input id="min" type="number" placeholder="最小 W"><input id="max" type="number" placeholder="最大 W">
+<button id="csv">匯出 CSV</button><div id="compare"></div><div id="list"></div></section>
+<section id="t2" class="tab" hidden><div id="ask"></div><button id="rules">下載 category_rules.json</button><button id="copyRules">複製</button></section>
+<section id="t3" class="tab" hidden><input id="bn" placeholder="品牌名稱"><input id="bu" type="url" placeholder="產品總覽網址" size="40">
+<textarea id="bh" placeholder="貼上網頁原始碼 (HTML)"></textarea><button id="req">下載 new_brand_request.json</button><button id="copyReq">複製</button></section>
+<dialog id="dlg"></dialog>
+<script>
+const $=id=>document.getElementById(id), CATS=["Enclosed","Open Frame","Desktop","Wall-mount","Module","Din Rail","Modular"];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const link=(u,t)=>/^https?:/i.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:"";
+let F=[],P=[],Q=[],R={},shown=[],picked=new Set();
+const opts=a=>a.map(c=>`<option>${c}</option>`).join("");
+const cell=(p,f)=>f.key=="pdf"?link(p.pdf,"PDF"):esc(p[f.key]);
+function table(rows,pick){return `<table><tr>${pick?"<th>比較":""}${F.map(f=>"<th>"+esc(f.label)).join("")}</tr>${rows.map(p=>`<tr>${pick?`<td><input type="checkbox" value="${esc(p.id)}" ${picked.has(p.id)?"checked":""}>`:""}${F.map(f=>`<td>${f.key=="model"?`<a href="#" data-id="${esc(p.id)}">${esc(p.model)}</a>`:cell(p,f)}`).join("")}</tr>`).join("")}</table>`}
+function render(){
+ const c=$("cat").value,q=$("q").value.toLowerCase(),lo=$("min").value,hi=$("max").value;
+ shown=P.filter(p=>(c=="全部產品"||p.category==c)&&F.map(f=>p[f.key]).join(" ").toLowerCase().includes(q)&&(!lo||p.watt!==""&&p.watt>=+lo)&&(!hi||p.watt!==""&&p.watt<=+hi));
+ $("list").innerHTML=shown.length?table(shown,true):"<p>沒有符合的產品</p>";
+ const s=P.filter(p=>picked.has(p.id));
+ $("compare").innerHTML=s.length<2?"<p>勾選兩款以上可並排比較</p>":`<table>${F.map(f=>{const d=new Set(s.map(p=>String(p[f.key]??""))).size>1;return `<tr><th>${esc(f.label)}${s.map(p=>`<td class="${d?"diff":""}">${cell(p,f)}`).join("")}</tr>`}).join("")}</table>`;
+}
+function save(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text]));a.download=name;a.click()}
+const rulesText=()=>{const o={...R};document.querySelectorAll("[data-rule]").forEach(s=>{if(s.value)o[s.dataset.rule]=s.value});return JSON.stringify(o,null,2)};
+const reqText=()=>JSON.stringify({brand:$("bn").value,list_url:$("bu").value,html:$("bh").value},null,2);
+const copy=t=>navigator.clipboard.writeText(t).then(()=>alert("已複製"));
+$("rules").onclick=()=>save("category_rules.json",rulesText());$("copyRules").onclick=()=>copy(rulesText());
+$("req").onclick=()=>save("new_brand_request.json",reqText());$("copyReq").onclick=()=>copy(reqText());
+$("csv").onclick=()=>save("psu.csv","\ufeff"+[F.map(f=>f.label),...shown.map(p=>F.map(f=>p[f.key]??""))].map(r=>r.map(v=>`"${String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')}"`).join(",")).join("\r\n"));
+["cat","q","min","max"].forEach(i=>$(i).oninput=render);
+document.onclick=e=>{const t=e.target.dataset;
+ if(t.tab)document.querySelectorAll(".tab").forEach(s=>s.hidden=s.id!=t.tab);
+ if(t.id){e.preventDefault();const p=P.find(x=>x.id==t.id);$("dlg").innerHTML=`${/^https?:/.test(p.image)?`<img src="${esc(p.image)}" alt="" width="200">`:""}${F.map(f=>`<p><b>${esc(f.label)}</b> ${cell(p,f)}</p>`).join("")}<p>${link(p.url,"產品網頁")}</p><form method="dialog"><button>關閉</button></form>`;$("dlg").showModal()}};
+$("list").onchange=e=>{picked[e.target.checked?"add":"delete"](e.target.value);render()};
+const get=(u,d)=>fetch(u,{cache:"no-store"}).then(r=>r.ok?r.json():d);
+Promise.all([get("fields.json",[]),get("products.json",{products:{}}),get("pending_questions.json",[]),get("category_rules.json",{})]).then(([f,db,q,r])=>{
+ F=f;Q=q;R=r;P=Object.entries(db.products).map(([id,p])=>({...p,id}));
+ $("status").textContent=db.updated?`更新日期 ${db.updated}，共 ${P.length} 筆，抓取錯誤 ${db.errors.length} 筆`:"尚無資料，請先執行首次建檔";
+ $("cat").innerHTML=opts(["全部產品",...CATS,"待確認分類"]);
+ const n=P.filter(p=>p.is_new).sort((a,b)=>b.date.localeCompare(a.date));
+ $("news").innerHTML=n.length?`<table><tr><th>上市時間<th>品牌<th>分類<th>型號<th>瓦數<th>PDF</tr>${n.map(p=>`<tr data-id="${esc(p.id)}">${[p.date,p.brand,p.category].map(v=>`<td data-id="${esc(p.id)}">${esc(v)}`).join("")}<td><a href="#" data-id="${esc(p.id)}">${esc(p.model)}</a><td>${esc(p.watt)}<td>${link(p.pdf,"PDF")}</tr>`).join("")}</table>`:"<p>目前沒有新品</p>";
+ $("ask").innerHTML=Q.length?Q.map(x=>`<p>${esc(x.brand)}的「${esc(x.name)}」屬於哪一類？範例：${link(x.url,esc(x.model))} <select data-rule="${esc(x.rule)}"><option value="">請選擇</option>${opts(CATS)}</select></p>`).join(""):"<p>目前沒有待回答的問題</p>";
+ render()}).catch(e=>$("status").textContent="資料讀取失敗："+e.message);
+</script></html>
