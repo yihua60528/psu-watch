@@ -68,19 +68,5 @@
   "brand": "明緯",
   "model": "NTN-5K",
   "url": "https://www.meanwell.com.tw/webapp/product/search.aspx?prod=NTN-5K"
- },
- {
-  "rule": "太陽能逆變器",
-  "name": "太陽能逆變器",
-  "brand": "明緯",
-  "model": "PV-SMI-1000",
-  "url": "https://www.meanwell.com.tw/webapp/product/search.aspx?prod=PV-SMI-1000"
- },
- {
-  "rule": "變頻驅動器",
-  "name": "變頻驅動器",
-  "brand": "明緯",
-  "model": "VFD-150P-48",
-  "url": "https://www.meanwell.com.tw/webapp/product/search.aspx?prod=VFD-150P-48"
  }
 ]
