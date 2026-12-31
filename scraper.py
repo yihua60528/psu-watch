@@ -101,14 +101,15 @@ def parse_auto(url, brand, saved_html):
         w = re.search(r"-(\d+)", model)
         yield {"brand": brand, "model": model, "url": urljoin(url, a["href"]), "series": "", "raw_category": raw,
                "watt": float(w[1]) if w and 5 <= int(w[1]) <= 20000 else "", "input": "", "output": "",
-               "iout": "", "eff": "", "iso": "", "size": "", "pdf": "", "image": "", "date": ""}
+               "iout": "", "eff": "", "iso": "", "size": "", "image": "", "date": "",
+               "pdf": f"https://www.meanwell.com/Upload/PDF/{model}/{model}-SPEC.PDF" if "meanwell." in url and "/" not in model else ""}
 
 def all_brands(db):
     """brands.json 加上網站表單提交的 new_brand_request.json"""
     brands = load("brands.json", [])
     saved = db.setdefault("auto_brands", {})
     html = {}
-    for r in load("new_brand_request.json", []):
+    for r in [x for f in sorted(Path().glob("new_brand_request*.json")) for x in load(f, [])]:
         if r.get("brand") and r.get("list_url", "").startswith("http"):
             saved[r["brand"]] = r["list_url"].split("#")[0]
             html[r["brand"]] = r.get("html", "")
@@ -173,7 +174,7 @@ def main():
                 if old:
                     for k, v in old.items():
                         if not item.get(k): item[k] = v
-                elif item["is_new"] and item["pdf"] and title != "選型指南":
+                elif item["is_new"] and item["pdf"] and title not in ("選型指南", "自動解析"):
                     add_pdf(item, fields)
                 if item["is_new"] and not item["date"]: item["date"] = item["first_seen"]
                 db["products"][key] = item

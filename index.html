@@ -12,7 +12,7 @@ a{color:var(--accent)}input,select,button,textarea{font:inherit;padding:5px;marg
 <section><h2>🆕 新品上市通知</h2><div id="news"></div></section>
 <nav><button data-tab="t1">規格比較</button><button data-tab="t2">分類提問</button><button data-tab="t3">新增競品</button></nav>
 <section id="t1" class="tab">
-<select id="cat"></select><input id="q" placeholder="關鍵字"><input id="min" type="number" placeholder="最小 W"><input id="max" type="number" placeholder="最大 W">
+<select id="cat"></select><select id="sub" hidden></select><input id="q" placeholder="關鍵字"><input id="min" type="number" placeholder="最小 W"><input id="max" type="number" placeholder="最大 W">
 <button id="csv">匯出 CSV</button><div id="compare"></div><div id="list"></div></section>
 <section id="t2" class="tab" hidden><div id="ask"></div><button id="rules">下載 category_rules.json</button><button id="copyRules">複製</button></section>
 <section id="t3" class="tab" hidden><div id="brands"></div>
@@ -29,9 +29,12 @@ function table(rows,pick){return `<table><tr>${pick?"<th>比較":""}${F.map(f=>f
 let sk="",sd=1;
 function sortValue(p,k){const v=String(p[k]??"").trim();if(!v)return null;if(["brand","model","date"].includes(k))return v;const m=v.replace(/,/g,"").match(/-?\d+(\.\d+)?/);return m?+m[0]:null}
 function compare(a,b){const x=sortValue(a,sk),y=sortValue(b,sk);if(x===null||y===null)return (x===null)-(y===null);return sd*(typeof x=="number"?x-y:x.localeCompare(y,"zh-Hant",{numeric:true}))}
+const subOf=p=>p.series&&p.series!="選型指南"?p.series:p.model.split("-")[0]+" 系列";
 function render(){
  const c=$("cat").value,q=$("q").value.toLowerCase(),lo=$("min").value,hi=$("max").value;
- shown=P.filter(p=>(c=="全部產品"?p.category!="不列入":p.category==c)&&F.map(f=>p[f.key]).join(" ").toLowerCase().includes(q)&&(!lo||p.watt!==""&&p.watt>=+lo)&&(!hi||p.watt!==""&&p.watt<=+hi));
+ const cur=$("sub").value,subs=[...new Set(P.filter(p=>p.category==c).map(subOf))].sort((a,b)=>a.localeCompare(b,"zh-Hant",{numeric:true})),pick=subs.includes(cur)?cur:"";
+ $("sub").hidden=!subs.length;$("sub").innerHTML='<option value="">全部子分類</option>'+subs.map(s=>`<option value="${esc(s)}" ${s==pick?"selected":""}>${esc(s)}</option>`).join("");
+ shown=P.filter(p=>(!pick||subOf(p)==pick)&&(c=="全部產品"?p.category!="不列入":p.category==c)&&F.map(f=>p[f.key]).join(" ").toLowerCase().includes(q)&&(!lo||p.watt!==""&&p.watt>=+lo)&&(!hi||p.watt!==""&&p.watt<=+hi));
  if(sk)shown.sort(compare);
  $("list").innerHTML=shown.length?table(shown,true):"<p>沒有符合的產品</p>";
  const s=P.filter(p=>picked.has(p.id));
@@ -44,9 +47,9 @@ addBrand();$("more").onclick=addBrand;
 const reqText=()=>JSON.stringify([...document.querySelectorAll(".brand")].map(d=>({brand:d.querySelector(".bn").value.trim(),list_url:d.querySelector(".bu").value.trim(),html:d.querySelector(".bh").value})).filter(b=>b.brand||b.list_url||b.html),null,2);
 const copy=t=>navigator.clipboard.writeText(t).then(()=>alert("已複製"));
 $("rules").onclick=()=>save("category_rules.json",rulesText());$("copyRules").onclick=()=>copy(rulesText());
-$("req").onclick=()=>save("new_brand_request.json",reqText());$("copyReq").onclick=()=>copy(reqText());
+$("req").onclick=()=>save(["new_brand_request",...JSON.parse(reqText()).map(b=>b.brand.replace(/[\\/:*?"<>|\s]+/g,"-")).filter(Boolean)].join("_")+".json",reqText());$("copyReq").onclick=()=>copy(reqText());
 $("csv").onclick=()=>save("psu.csv","\ufeff"+[F.map(f=>f.label),...shown.map(p=>F.map(f=>p[f.key]??""))].map(r=>r.map(v=>`"${String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')}"`).join(",")).join("\r\n"));
-["cat","q","min","max"].forEach(i=>$(i).oninput=render);
+["cat","sub","q","min","max"].forEach(i=>$(i).oninput=render);
 document.onclick=e=>{const t=e.target.dataset;
  if(t.sort){sd=sk==t.sort?-sd:1;sk=t.sort;render()}
  if(t.del!==undefined&&document.querySelectorAll(".brand").length>1)e.target.closest(".brand").remove();

@@ -10,7 +10,7 @@ on:
       - fields.json
       - category_rules.json
       - scraper.py
-      - new_brand_request.json
+      - "new_brand_request*.json"
       - .github/workflows/scrape.yml
 permissions:
   contents: write
