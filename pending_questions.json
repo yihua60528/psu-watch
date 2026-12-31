@@ -7,10 +7,80 @@
   "url": "https://www.mornsun.cn/index/sitesearch/index/keyword/LUPS-BAT-12.html"
  },
  {
-  "rule": "led電源",
-  "name": "LED電源",
-  "brand": "台達",
-  "model": "USCT-040105HLA",
-  "url": "https://psu.deltaww.com/medias/categories/Selection-Guide_LED-Drivers_2021052760af53ed73b8e.pdf"
+  "rule": "可編程電源供應器",
+  "name": "可編程電源供應器",
+  "brand": "明緯",
+  "model": "SHP-10K-HV",
+  "url": "https://www.meanwell.com.tw/webapp/product/search.aspx?prod=SHP-10K-HV"
+ },
+ {
+  "rule": "安防與特殊應用",
+  "name": "安防與特殊應用",
+  "brand": "明緯",
+  "model": "HEP-100",
+  "url": "https://www.meanwell.com.tw/webapp/product/search.aspx?prod=HEP-100"
+ },
+ {
+  "rule": "機箱式",
+  "name": "機箱式",
+  "brand": "明緯",
+  "model": "RCP-1000",
+  "url": "https://www.meanwell.com.tw/webapp/product/search.aspx?prod=RCP-1000"
+ },
+ {
+  "rule": "充電器",
+  "name": "充電器",
+  "brand": "明緯",
+  "model": "ENP-120",
+  "url": "https://www.meanwell.com.tw/webapp/product/search.aspx?prod=ENP-120"
+ },
+ {
+  "rule": "knx",
+  "name": "KNX",
+  "brand": "明緯",
+  "model": "KNX-20E-640",
+  "url": "https://www.meanwell.com.tw/webapp/product/search.aspx?prod=KNX-20E-640"
+ },
+ {
+  "rule": "雙向電源",
+  "name": "雙向電源",
+  "brand": "明緯",
+  "model": "BIC-2200",
+  "url": "https://www.meanwell.com.tw/webapp/product/search.aspx?prod=BIC-2200"
+ },
+ {
+  "rule": "led 配件",
+  "name": "LED 配件",
+  "brand": "明緯",
+  "model": "DTP-206-U",
+  "url": "https://www.meanwell.com.tw/webapp/product/search.aspx?prod=DTP-206-U"
+ },
+ {
+  "rule": "內置機殼型",
+  "name": "內置機殼型",
+  "brand": "明緯",
+  "model": "RSDH-150",
+  "url": "https://www.meanwell.com.tw/webapp/product/search.aspx?prod=RSDH-150"
+ },
+ {
+  "rule": "正弦波",
+  "name": "正弦波",
+  "brand": "明緯",
+  "model": "NTN-5K",
+  "url": "https://www.meanwell.com.tw/webapp/product/search.aspx?prod=NTN-5K"
+ },
+ {
+  "rule": "太陽能逆變器",
+  "name": "太陽能逆變器",
+  "brand": "明緯",
+  "model": "PV-SMI-1000",
+  "url": "https://www.meanwell.com.tw/webapp/product/search.aspx?prod=PV-SMI-1000"
+ },
+ {
+  "rule": "變頻驅動器",
+  "name": "變頻驅動器",
+  "brand": "明緯",
+  "model": "VFD-150P-48",
+  "url": "https://www.meanwell.com.tw/webapp/product/search.aspx?prod=VFD-150P-48"
  }
 ]
