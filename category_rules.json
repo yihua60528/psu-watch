@@ -66,5 +66,6 @@
  "雙向電源": "Enclosed",
  "行业专用电源": "不列入",
  "led 配件": "不列入",
- "安防與特殊應用": "LED driver"
+ "安防與特殊應用": "LED driver",
+ "knx": "LED driver"
 }
