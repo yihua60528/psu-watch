@@ -25,18 +25,23 @@ const link=(u,t)=>/^https?:/i.test(u)?`<a href="${esc(u)}" target="_blank" rel="
 let F=[],P=[],Q=[],R={},shown=[],picked=new Set();
 const opts=a=>a.map(c=>`<option>${c}</option>`).join("");
 const cell=(p,f)=>f.key=="pdf"?link(p.pdf,"PDF"):esc(p[f.key]);
-function table(rows,pick){return `<table><tr>${pick?"<th>比較":""}${F.map(f=>f.key=="pdf"?"<th>"+esc(f.label):`<th data-sort="${esc(f.key)}" style="cursor:pointer;white-space:nowrap">${esc(f.label)}${sk==f.key?(sd>0?" ▲":" ▼"):""}`).join("")}</tr>${rows.map(p=>`<tr>${pick?`<td><input type="checkbox" value="${esc(p.id)}" ${picked.has(p.id)?"checked":""}>`:""}${F.map(f=>`<td>${f.key=="model"?`<a href="#" data-id="${esc(p.id)}">${esc(p.model)}</a>`:cell(p,f)}`).join("")}</tr>`).join("")}</table>`}
+function table(rows,pick){return `<table><tr>${pick?"<th>比較":""}${F.map(f=>f.key=="pdf"?"<th>"+esc(f.label):`<th data-sort="${esc(f.key)}" style="cursor:pointer;white-space:nowrap">${esc(f.label)}${sk==f.key?(sd>0?" ▲":" ▼"):""}`).join("")}</tr><tr><th><button data-clear>清除</button>${F.map(f=>f.key=="pdf"?"<th>":`<th><input data-f="${esc(f.key)}" value="${esc(flt[f.key]||"")}" placeholder="篩選" style="width:6em">`).join("")}</tr>${rows.map(p=>`<tr>${pick?`<td><input type="checkbox" value="${esc(p.id)}" ${picked.has(p.id)?"checked":""}>`:""}${F.map(f=>`<td>${f.key=="model"?`<a href="#" data-id="${esc(p.id)}">${esc(p.model)}</a>`:cell(p,f)}`).join("")}</tr>`).join("")}</table>`}
 let sk="",sd=1;
 function sortValue(p,k){const v=String(p[k]??"").trim();if(!v)return null;if(["brand","model","date"].includes(k))return v;const m=v.replace(/,/g,"").match(/-?\d+(\.\d+)?/);return m?+m[0]:null}
 function compare(a,b){const x=sortValue(a,sk),y=sortValue(b,sk);if(x===null||y===null)return (x===null)-(y===null);return sd*(typeof x=="number"?x-y:x.localeCompare(y,"zh-Hant",{numeric:true}))}
 const subOf=p=>p.series&&p.series!="選型指南"?p.series:p.model.split("-")[0]+" 系列";
+let flt={};
+function match(p){return Object.entries(flt).every(([k,q])=>{const n=sortValue(p,k),num=typeof n=="number";let m=q.match(/^(>=|<=|>|<)\s*([\d.]+)$/);
+ if(m)return num&&{">":n>+m[2],"<":n<+m[2],">=":n>=+m[2],"<=":n<=+m[2]}[m[1]];
+ m=q.match(/^([\d.]+)\s*~\s*([\d.]+)$/);if(m)return num&&n>=+m[1]&&n<=+m[2];
+ return String(p[k]??"").toLowerCase().includes(q.toLowerCase())})}
 function render(){
  const c=$("cat").value,q=$("q").value.toLowerCase(),lo=$("min").value,hi=$("max").value;
  const cur=$("sub").value,subs=[...new Set(P.filter(p=>p.category==c).map(subOf))].sort((a,b)=>a.localeCompare(b,"zh-Hant",{numeric:true})),pick=subs.includes(cur)?cur:"";
  $("sub").hidden=!subs.length;$("sub").innerHTML='<option value="">全部子分類</option>'+subs.map(s=>`<option value="${esc(s)}" ${s==pick?"selected":""}>${esc(s)}</option>`).join("");
  shown=P.filter(p=>(!pick||subOf(p)==pick)&&(c=="全部產品"?p.category!="不列入":p.category==c)&&F.map(f=>p[f.key]).join(" ").toLowerCase().includes(q)&&(!lo||p.watt!==""&&p.watt>=+lo)&&(!hi||p.watt!==""&&p.watt<=+hi));
- if(sk)shown.sort(compare);
- $("list").innerHTML=shown.length?table(shown,true):"<p>沒有符合的產品</p>";
+ shown=shown.filter(match);if(sk)shown.sort(compare);
+ $("list").innerHTML=table(shown,true)+(shown.length?"":"<p>沒有符合的產品</p>");
  const s=P.filter(p=>picked.has(p.id));
  $("compare").innerHTML=s.length<2?"<p>勾選兩款以上可並排比較</p>":`<table>${F.map(f=>{const d=new Set(s.map(p=>String(p[f.key]??""))).size>1;return `<tr><th>${esc(f.label)}${s.map(p=>`<td class="${d?"diff":""}">${cell(p,f)}`).join("")}</tr>`}).join("")}</table>`;
 }
@@ -51,11 +56,12 @@ $("req").onclick=()=>save(["new_brand_request",...JSON.parse(reqText()).map(b=>b
 $("csv").onclick=()=>save("psu.csv","\ufeff"+[F.map(f=>f.label),...shown.map(p=>F.map(f=>p[f.key]??""))].map(r=>r.map(v=>`"${String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')}"`).join(",")).join("\r\n"));
 ["cat","sub","q","min","max"].forEach(i=>$(i).oninput=render);
 document.onclick=e=>{const t=e.target.dataset;
+ if(t.clear!==undefined){flt={};render()}
  if(t.sort){sd=sk==t.sort?-sd:1;sk=t.sort;render()}
  if(t.del!==undefined&&document.querySelectorAll(".brand").length>1)e.target.closest(".brand").remove();
  if(t.tab)document.querySelectorAll(".tab").forEach(s=>s.hidden=s.id!=t.tab);
  if(t.id){e.preventDefault();const p=P.find(x=>x.id==t.id);$("dlg").innerHTML=`${/^https?:/.test(p.image)?`<img src="${esc(p.image)}" alt="" width="200">`:""}${F.map(f=>`<p><b>${esc(f.label)}</b> ${cell(p,f)}</p>`).join("")}<p>${link(p.url,"產品網頁")}</p><form method="dialog"><button>關閉</button></form>`;$("dlg").showModal()}};
-$("list").onchange=e=>{picked[e.target.checked?"add":"delete"](e.target.value);render()};
+$("list").onchange=e=>{const k=e.target.dataset.f;if(k){const v=e.target.value.trim();if(v)flt[k]=v;else delete flt[k];render();return}picked[e.target.checked?"add":"delete"](e.target.value);render()};
 const get=(u,d)=>fetch(u,{cache:"no-store"}).then(r=>r.ok?r.json():d);
 Promise.all([get("fields.json",[]),get("products.json",{products:{}}),get("pending_questions.json",[]),get("category_rules.json",{})]).then(([f,db,q,r])=>{
  F=f;Q=q;R=r;P=Object.entries(db.products).map(([id,p])=>({...p,id}));
