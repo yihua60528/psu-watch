@@ -16,10 +16,10 @@ a{color:var(--accent)}input,select,button,textarea{font:inherit;padding:5px;marg
 <button id="csv">匯出 CSV</button><div id="compare"></div><div id="list"></div></section>
 <section id="t2" class="tab" hidden><div id="ask"></div><button id="rules">下載 category_rules.json</button><button id="copyRules">複製</button></section>
 <section id="t3" class="tab" hidden><div id="brands"></div>
-<button id="more">+ 新增更多品牌</button><button id="req">生成匯出檔</button><button id="copyReq">複製</button></section>
+<button id="more">+ 新增更多品牌</button><button id="req">生成匯出檔</button><button id="copyReq">複製</button><p>下載後 <a href="https://github.com/yihua60528/psu-watch/upload/main" target="_blank" rel="noopener">上傳到 GitHub</a>，再到 Actions 按 Run workflow。</p></section>
 <dialog id="dlg"></dialog>
 <script>
-const $=id=>document.getElementById(id), CATS=["Enclosed","Open Frame","Desktop","Wall-mount","Module","Din Rail","Modular","Adapter","不列入"];
+const $=id=>document.getElementById(id), CATS=["Enclosed","Open Frame","Desktop","Wall-mount","Module","Din Rail","Modular","Adapter","LED driver","不列入"];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const link=(u,t)=>/^https?:/i.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:"";
 let F=[],P=[],Q=[],R={},shown=[],picked=new Set();

@@ -79,6 +79,43 @@ def parse_guide(url, brand, series, raw):
                "eff": "", "iso": "", "size": find(r"[\d.]+\s*×\s*[\d.]+\s*×\s*[\d.]+"),
                "pdf": url, "image": "", "date": ""}
 
+MODEL = re.compile(r"[A-Z]{1,6}[0-9A-Z]*-[0-9A-Z][0-9A-Z./\-]*")
+
+def parse_auto(url, brand, saved_html):
+    """通用解析：連結文字像型號就收錄，分類取所在區塊的標題"""
+    try: html = get(url).content
+    except Exception as e:
+        print("改用提交的原始碼：", e); html = saved_html
+    soup = BeautifulSoup(html, "html.parser")
+    for a in soup.find_all("a", href=True):
+        model = a.get_text(strip=True)
+        if not MODEL.fullmatch(model) or not re.search(r"\d", model): continue
+        raw = ""
+        for p in a.parents:
+            m = re.search(r">\s*([^>]{1,20}?)\s*-", " ".join(p.stripped_strings.__next__().split())  + " " + " ".join(list(p.stripped_strings)[1:3]))
+            if m: raw = m[1]; break
+            if p.name == "body": break
+        if not raw:
+            h = a.find_previous(["h2", "h3"])
+            raw = h.get_text(strip=True) if h else ""
+        w = re.search(r"-(\d+)", model)
+        yield {"brand": brand, "model": model, "url": urljoin(url, a["href"]), "series": "", "raw_category": raw,
+               "watt": float(w[1]) if w and 5 <= int(w[1]) <= 20000 else "", "input": "", "output": "",
+               "iout": "", "eff": "", "iso": "", "size": "", "pdf": "", "image": "", "date": ""}
+
+def all_brands(db):
+    """brands.json 加上網站表單提交的 new_brand_request.json"""
+    brands = load("brands.json", [])
+    saved = db.setdefault("auto_brands", {})
+    html = {}
+    for r in load("new_brand_request.json", []):
+        if r.get("brand") and r.get("list_url", "").startswith("http"):
+            saved[r["brand"]] = r["list_url"].split("#")[0]
+            html[r["brand"]] = r.get("html", "")
+    known = {b["name"] for b in brands}
+    return brands + [{"name": n, "type": "auto", "list_url": u, "html": html.get(n, "")}
+                     for n, u in saved.items() if n not in known]
+
 def add_pdf(item, fields):
     """只補網頁表格缺的欄位（系列規格書含多個型號，不覆蓋單一型號數值）"""
     try:
@@ -95,11 +132,13 @@ def main():
     fields = load("fields.json", [])
     db = load("products.json", {"seen": {}, "products": {}})
     done, errors = set(db.get("done", [])), []
-    for brand in load("brands.json", []):
+    for brand in all_brands(db):
         name, series, list_failed = brand["name"], {}, False
         seen = db["seen"].get(name)
         try:
-            soup = BeautifulSoup(get(brand["list_url"]).content, "html.parser")
+            if brand.get("type") == "auto":
+                series[brand["list_url"]] = ("自動解析", "")
+            soup = BeautifulSoup("" if brand.get("type") == "auto" else get(brand["list_url"]).content, "html.parser")
             for a in soup.select('a[href*="/medias/categories/"][href$=".pdf"]') if brand.get("type") == "delta" else []:
                 box = a.find_parent(class_="product-type-boxitem-sub")
                 if box and box.h2:
@@ -119,7 +158,7 @@ def main():
         found = set()
         for url, (title, raw) in series.items():
             try:
-                items = list((parse_guide if title == "選型指南" else parse_series)(url, name, title, raw))
+                items = list(parse_auto(url, name, brand.get("html", "")) if title == "自動解析" else (parse_guide if title == "選型指南" else parse_series)(url, name, title, raw))
                 if not items: raise RuntimeError("沒有型號表")
             except Exception as e:
                 errors.append(f"{url}: {e}"); continue
