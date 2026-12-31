@@ -27,11 +27,11 @@ td,th{padding:5px 6px;white-space:nowrap}
 </style>
 <h1>電源供應器競品情報</h1><p><button id="upd">更新資料</button> <span id="updMsg" role="status"></span></p><p id="status">載入中</p>
 <section><h2>🆕 新品上市通知</h2><div id="news"></div></section>
-<nav><button data-tab="t1">規格比較</button><button data-tab="t2">分類提問</button><button data-tab="t3">新增競品</button></nav>
+<nav><button data-tab="t1">規格比較</button><button data-tab="t2">提問</button><button data-tab="t3">新增競品</button></nav>
 <section id="t1" class="tab">
 <select id="cat"></select><select id="sub" hidden></select><input id="q" placeholder="關鍵字"><input id="min" type="number" placeholder="最小 W"><input id="max" type="number" placeholder="最大 W">
 <button id="csv">匯出 CSV</button><div id="compare"></div><div id="list"></div></section>
-<section id="t2" class="tab" hidden><div id="ask"></div><button id="rules">下載 category_rules.json</button><button id="copyRules">複製</button></section>
+<section id="t2" class="tab" hidden><p id="saveMsg" role="status"></p><div id="ask"></div><div id="fix"></div><button id="rules">下載 category_rules.json</button><button id="copyRules">複製</button></section>
 <section id="t3" class="tab" hidden><div id="brands"></div>
 <button id="more">+ 新增更多品牌</button><button id="req">生成匯出檔</button><button id="copyReq">複製</button><p>下載後 <a href="https://github.com/yihua60528/psu-watch/upload/main" target="_blank" rel="noopener">上傳到 GitHub</a>，再到 Actions 按 Run workflow。</p></section>
 <dialog id="dlg"></dialog>
@@ -113,5 +113,43 @@ btn.onclick=async()=>{
   say("等待太久，請到 GitHub Actions 查看")}
  catch(e){say(e.message)}
  btn.disabled=false}})();
+</script>
+<script>
+(()=>{const repo="yihua60528/psu-watch",raw="https://raw.githubusercontent.com/"+repo+"/main/";
+const local=k=>JSON.parse(localStorage.getItem(k)||"{}"),say=t=>$("saveMsg").textContent=t;
+let O={},queue=Promise.resolve();
+async function commit(file,key,val){
+ const token=localStorage.getItem("ghToken")||(prompt("請貼上 GitHub Token（需要 Contents 讀寫權限）")||"").trim();if(!token)throw new Error("沒有 Token，未存到 GitHub");
+ const url="https://api.github.com/repos/"+repo+"/contents/"+file,head={Authorization:"Bearer "+token,Accept:"application/vnd.github+json"};
+ const g=await fetch(url,{headers:head,cache:"no-store"});let data={},sha;
+ if(g.ok){const j=await g.json();sha=j.sha;data=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\s/g,"")),c=>c.charCodeAt(0))))}
+ else if(g.status!=404)throw new Error("讀取失敗 "+g.status);
+ data[key]=val;const bytes=new TextEncoder().encode(JSON.stringify(data,null,1));
+ const p=await fetch(url,{method:"PUT",headers:head,body:JSON.stringify({message:"answer: "+key,sha,content:btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(""))})});
+ if(!p.ok){if([401,403,404].includes(p.status))localStorage.removeItem("ghToken");throw new Error("儲存失敗 "+p.status+"（請確認 Token 有 Contents 讀寫權限）")}
+ localStorage.setItem("ghToken",token)}
+function save(file,cache,key,val){localStorage.setItem(cache,JSON.stringify({...local(cache),[key]:val}));
+ say("儲存中…");queue=queue.then(()=>commit(file,key,val)).then(()=>say("已儲存到 GitHub"),e=>say(e.message+"；目前只記在這個瀏覽器"))}
+function apply(){const rules=local("myRules");P.forEach(p=>{Object.assign(p,O[p.id]||{});
+ const c=rules["model:"+p.id.toLowerCase()]||rules[(p.raw_category||"").toLowerCase()];if(c)p.category=c})}
+const EDIT=()=>F.filter(f=>!["brand","model","pdf"].includes(f.key));
+const inputs=(p,list)=>list.map(f=>`<label>${esc(f.label)} <input data-k="${esc(f.key)}" value="${esc(p[f.key])}" size="12"></label>`).join(" ");
+function values(box){const o={};box.querySelectorAll("[data-k]").forEach(i=>{const v=i.value.trim();o[i.dataset.k]=i.dataset.k=="watt"&&v&&!isNaN(v)?+v:v});return o}
+function fix(id,box){O[id]={...O[id],...values(box)};save("overrides.json","myFix",id,O[id]);apply();render()}
+function ask(){const list=P.filter(p=>!O[p.id]&&p.brand!="明緯"&&p.category!="不列入"&&(p.watt===""||!p.input));
+ $("fix").innerHTML=`<h3>規格缺漏（${list.length} 筆，先列 10 筆）</h3>`+list.slice(0,10).map(p=>`<fieldset data-row="${esc(p.id)}"><legend>${esc(p.brand)} ${esc(p.model)}</legend>${link(p.pdf||p.url,"查看原始資料")} ${inputs(p,EDIT().filter(f=>["watt","input","output"].includes(f.key)))}<button data-ok>儲存</button></fieldset>`).join("")}
+document.addEventListener("click",e=>{const row=e.target.closest("[data-row]");
+ if(row&&e.target.dataset.ok!==undefined){fix(row.dataset.row,row);ask();if(row.closest("#dlg"))$("dlg").close();return}
+ const hit=e.target.closest("[data-id]");if(hit&&$("dlg").open){const p=P.find(x=>x.id==hit.dataset.id);
+  $("dlg").insertAdjacentHTML("beforeend",`<details data-row="${esc(p.id)}"><summary>資料有錯？在這裡修正</summary>${inputs(p,EDIT())} <button data-ok>儲存</button></details>`)}});
+$("ask").addEventListener("change",e=>{const rule=e.target.dataset.rule,c=e.target.value;if(!rule||!c)return;
+ save("category_rules.json","myRules",rule,c);apply();render();ask();e.target.closest("p").remove()});
+["rules","copyRules"].forEach(i=>$(i)&&($(i).hidden=true));
+(async function start(){if(!F.length||!P.length)return setTimeout(start,300);
+ const r=await fetch(raw+"overrides.json",{cache:"no-store"}).then(x=>x.ok?x.json():{}).catch(()=>({}));
+ O={...r,...local("myFix")};apply();const done=local("myRules");
+ document.querySelectorAll("#ask [data-rule]").forEach(s=>{if(done[s.dataset.rule])s.closest("p").remove()});
+ render();ask()})();
+})();
 </script>
 </html>
