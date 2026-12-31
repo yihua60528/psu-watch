@@ -8,6 +8,22 @@ table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--li
 a{color:var(--accent)}input,select,button,textarea{font:inherit;padding:5px;margin:3px}textarea{width:100%;height:180px;box-sizing:border-box}
 .diff{background:var(--hi)}[hidden]{display:none}
 th{vertical-align:top}
+/* rwd */
+nav{display:flex;flex-wrap:wrap;gap:6px}
+img,dialog{max-width:92vw;box-sizing:border-box}
+@media(max-width:720px){
+body{padding:8px;font-size:14px}
+h1{font-size:20px}h2{font-size:17px}
+section{padding:8px;margin:10px 0;-webkit-overflow-scrolling:touch}
+nav button{flex:1;min-height:40px}
+input,select,textarea{font-size:16px}
+#cat,#sub,#q,#min,#max,#bn,#bu,.bn,.bu{width:100%;margin:3px 0;box-sizing:border-box}
+#sub[hidden]{display:none}
+fieldset{min-width:0;margin:8px 0;padding:8px}
+td,th{padding:5px 6px;white-space:nowrap}
+#list td:nth-child(3),#list th:nth-child(3),#compare th:first-child{position:sticky;left:0;z-index:2;background:var(--card);white-space:normal;max-width:36vw;min-width:96px;overflow-wrap:anywhere;box-shadow:2px 0 0 var(--line)}
+#list th input{width:6em!important}
+}
 </style>
 <h1>電源供應器競品情報</h1><p id="status">載入中</p>
 <section><h2>🆕 新品上市通知</h2><div id="news"></div></section>
