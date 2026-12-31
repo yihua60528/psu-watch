@@ -10,6 +10,7 @@ on:
       - fields.json
       - category_rules.json
       - scraper.py
+      - new_brand_request.json
       - .github/workflows/scrape.yml
 permissions:
   contents: write
@@ -37,6 +38,7 @@ jobs:
           git config user.email bot@users.noreply.github.com
           git add products.json pending_questions.json
           git diff --cached --quiet || git commit -m "update data"
+          git pull --rebase
           git push
       - run: mkdir site && cp index.html *.json site/
       - uses: actions/upload-pages-artifact@v4
