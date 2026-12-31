@@ -1,24 +1,10 @@
 [
  {
-  "rule": "行业专用电源",
-  "name": "行业专用电源",
-  "brand": "金昇陽",
-  "model": "LUPS-BAT-12",
-  "url": "https://www.mornsun.cn/index/sitesearch/index/keyword/LUPS-BAT-12.html"
- },
- {
   "rule": "可編程電源供應器",
   "name": "可編程電源供應器",
   "brand": "明緯",
   "model": "SHP-10K-HV",
   "url": "https://www.meanwell.com.tw/webapp/product/search.aspx?prod=SHP-10K-HV"
- },
- {
-  "rule": "安防與特殊應用",
-  "name": "安防與特殊應用",
-  "brand": "明緯",
-  "model": "HEP-100",
-  "url": "https://www.meanwell.com.tw/webapp/product/search.aspx?prod=HEP-100"
  },
  {
   "rule": "機箱式",
@@ -40,20 +26,6 @@
   "brand": "明緯",
   "model": "KNX-20E-640",
   "url": "https://www.meanwell.com.tw/webapp/product/search.aspx?prod=KNX-20E-640"
- },
- {
-  "rule": "雙向電源",
-  "name": "雙向電源",
-  "brand": "明緯",
-  "model": "BIC-2200",
-  "url": "https://www.meanwell.com.tw/webapp/product/search.aspx?prod=BIC-2200"
- },
- {
-  "rule": "led 配件",
-  "name": "LED 配件",
-  "brand": "明緯",
-  "model": "DTP-206-U",
-  "url": "https://www.meanwell.com.tw/webapp/product/search.aspx?prod=DTP-206-U"
  },
  {
   "rule": "內置機殼型",
