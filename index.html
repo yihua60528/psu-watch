@@ -25,7 +25,7 @@ td,th{padding:5px 6px;white-space:nowrap}
 #list th input{width:6em!important}
 }
 </style>
-<h1>電源供應器競品情報</h1><p id="status">載入中</p>
+<h1>電源供應器競品情報</h1><p><button id="upd">更新資料</button> <span id="updMsg" role="status"></span></p><p id="status">載入中</p>
 <section><h2>🆕 新品上市通知</h2><div id="news"></div></section>
 <nav><button data-tab="t1">規格比較</button><button data-tab="t2">分類提問</button><button data-tab="t3">新增競品</button></nav>
 <section id="t1" class="tab">
@@ -92,4 +92,26 @@ Promise.all([get("fields.json",[]),get("products.json",{products:{}}),get("pendi
  $("news").innerHTML=n.length?`<table><tr><th>上市時間<th>品牌<th>分類<th>型號<th>瓦數<th>PDF</tr>${n.map(p=>`<tr data-id="${esc(p.id)}">${[p.date,p.brand,p.category].map(v=>`<td data-id="${esc(p.id)}">${esc(v)}`).join("")}<td><a href="#" data-id="${esc(p.id)}">${esc(p.model)}</a><td>${esc(p.watt)}<td>${link(p.pdf,"PDF")}</tr>`).join("")}</table>`:"<p>目前沒有新品</p>";
  $("ask").innerHTML=Q.length?Q.map(x=>`<p>${esc(x.brand)}的「${esc(x.name)}」屬於哪一類？範例：${link(x.url,esc(x.model))} <select data-rule="${esc(x.rule)}"><option value="">請選擇</option>${opts(CATS)}</select></p>`).join(""):"<p>目前沒有待回答的問題</p>";
  render()}).catch(e=>$("status").textContent="資料讀取失敗："+e.message);
-</script></html>
+</script><script>
+(()=>{const api="https://api.github.com/repos/yihua60528/psu-watch/actions/workflows/scrape.yml",btn=document.getElementById("upd"),msg=document.getElementById("updMsg");
+const say=t=>msg.textContent=t,wait=ms=>new Promise(r=>setTimeout(r,ms));
+if(sessionStorage.getItem("updated")){sessionStorage.removeItem("updated");say("目前已是最新資料")}
+btn.onclick=async()=>{
+ const token=localStorage.getItem("ghToken")||(prompt("第一次使用請貼上 GitHub Token（只存在這個瀏覽器）")||"").trim();if(!token)return;
+ const call=async(path,opt={})=>{const r=await fetch(api+path,{...opt,cache:"no-store",headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json"}});
+  if([401,403,404].includes(r.status)){localStorage.removeItem("ghToken");throw new Error("Token 無效或權限不足（"+r.status+"），請再按一次重新輸入")}
+  if(!r.ok)throw new Error("GitHub 回應 "+r.status);return r};
+ const latest=async()=>(await (await call("/runs?event=workflow_dispatch&per_page=1")).json()).workflow_runs[0];
+ btn.disabled=true;
+ try{say("送出更新要求…");const before=(await latest())?.id||0;
+  await call("/dispatches",{method:"POST",body:JSON.stringify({ref:"main"})});localStorage.setItem("ghToken",token);
+  for(let i=0;i<180;i++){await wait(15000);const run=await latest();
+   if(!run||run.id<=before){say("排隊中…");continue}
+   if(run.status!="completed"){say("更新中，需要幾分鐘…（可以先做別的事，請勿關閉分頁）");continue}
+   if(run.conclusion!="success")throw new Error("更新沒有完成（"+run.conclusion+"），請到 GitHub Actions 查看");
+   sessionStorage.setItem("updated","1");location.reload();return}
+  say("等待太久，請到 GitHub Actions 查看")}
+ catch(e){say(e.message)}
+ btn.disabled=false}})();
+</script>
+</html>
