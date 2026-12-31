@@ -74,7 +74,7 @@ def parse_guide(url, brand, series, raw):
         if not watt or "XX" in model: continue
         volt = re.match(r"[A-Z]+-(\d+)V", model) or re.match(r"ADT-\d{3}[A-Z](\d\d)", model)
         yield {"brand": brand, "model": model, "url": url, "series": series, "raw_category": raw,
-               "watt": float(watt[1]), "input": find(r"\d{2,3}\s*-\s*\d{2,3}\s*VAC"),
+               "watt": float(watt[1]), "input": " / ".join(dict.fromkeys(re.findall(r"\d{2,4}\s*-\s*\d{2,4}\s*V(?:AC|DC)", block))),
                "output": volt[1].lstrip("0") + " V" if volt else "", "iout": find(r"[\d.]+\s*A\b"),
                "eff": "", "iso": "", "size": find(r"[\d.]+\s*×\s*[\d.]+\s*×\s*[\d.]+"),
                "pdf": url, "image": "", "date": ""}

@@ -152,4 +152,19 @@ $("ask").addEventListener("change",e=>{const rule=e.target.dataset.rule,c=e.targ
  render();ask()})();
 })();
 </script>
+<script>
+(()=>{
+function unit(p){const v=String(p.input||"").replace(/\s+/g," ").trim();if(!v||/V ?(AC|DC)/i.test(v))return;
+ const c=p.raw_category||"",dc=/隔离宽|定电压|非隔离|高压输出/.test(c),ac=/机壳|导轨|板载/.test(c);if(!dc&&!ac)return;
+ p.input=dc?v+" VDC":v.split("/").map((x,i)=>x.trim()+(i&&!(parseFloat(x)>parseFloat(v.split("-")[1]))?" VDC":" VAC")).join(" / ")}
+const KEYS=["input","eff","iso"],group=p=>p.brand+"|"+p.model.split("-")[0];
+function learn(fixes){P.forEach(p=>{(p._guess||[]).forEach(k=>p[k]="");p._guess=[]});
+ const seen={};P.forEach(p=>{const f=fixes[p.id];if(f)KEYS.forEach(k=>{if(f[k])(seen[group(p)+"|"+k]??=[]).push(f[k])})});
+ P.forEach(p=>KEYS.forEach(k=>{const v=seen[group(p)+"|"+k];if(!p[k]&&v&&v.length>=2&&new Set(v).size==1){p[k]=v[0]+" ＊推定";p._guess.push(k)}}))}
+let remote={};const fixes=()=>({...remote,...JSON.parse(localStorage.getItem("myFix")||"{}")});
+(async function start(){if(!F.length||!P.length)return setTimeout(start,400);
+ remote=await fetch("https://raw.githubusercontent.com/yihua60528/psu-watch/main/overrides.json",{cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+ const draw=render;render=()=>{learn(fixes());draw()};P.forEach(unit);render()})();
+})();
+</script>
 </html>
