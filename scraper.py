@@ -102,7 +102,7 @@ def parse_auto(url, brand, saved_html):
         yield {"brand": brand, "model": model, "url": urljoin(url, a["href"]), "series": "", "raw_category": raw,
                "watt": float(w[1]) if w and 5 <= int(w[1]) <= 20000 else "", "input": "", "output": "",
                "iout": "", "eff": "", "iso": "", "size": "", "image": "", "date": "",
-               "pdf": f"https://www.meanwell.com/Upload/PDF/{model}/{model}-SPEC.PDF" if "meanwell." in url and "/" not in model else ""}
+               "pdf": f"https://www.meanwell.com.tw/webapp/product/search.aspx?prod={model}" if "meanwell." in url else ""}
 
 def all_brands(db):
     """brands.json 加上網站表單提交的 new_brand_request.json"""
